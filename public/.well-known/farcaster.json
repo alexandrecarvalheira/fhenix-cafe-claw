@@ -1,0 +1,32 @@
+{
+    "miniapp": {
+      "name": "Fhenix 402",
+      "version": "1",
+      "iconUrl": "https://www.f402.io/minilogo.png",
+      "homeUrl": "https://www.f402.io",
+      "splashImageUrl": "https://www.f402.io/minilogo.png",
+      "splashBackgroundColor": "#011623",
+      "webhookUrl": "https://www.f402.io/api/webhook",
+      "subtitle": "Payment with privacy",
+      "description": "Fhenix payment with privacy",
+      "primaryCategory": "finance",
+      "tags": [
+        "fhenix",
+        "payment",
+        "privacy",
+        "fhe",
+        "finance"
+      ],
+      "heroImageUrl": "https://www.f402.io/402.png",
+      "tagline": "Private payment onchain",
+      "ogImageUrl": "https://www.f402.io/f402.png"
+    },
+    "accountAssociation": {
+        "header": "eyJmaWQiOjI1MTQzMywidHlwZSI6ImF1dGgiLCJrZXkiOiIweDJFMTMwMDI4OWU1MzI3OTc0MGExNGI2MjNFQWU0YzBhYUNDRTFiRjcifQ",
+        "payload": "eyJkb21haW4iOiJ3d3cuZjQwMi5pbyJ9",
+        "signature": "4jJ32wv7CXQy6DsQVctVaNmUvu1U5kJhj5KmnkBE9mpn/mQeUmmusMUTE2YUVZoTTsRA+Fb6YEJIkq9UUTbF3Rw="
+      },
+    "baseBuilder": {
+    "ownerAddress": "0x04beb550D7fF404E7bF4819B0b47a2B1711cDFfa"
+  }
+  }
