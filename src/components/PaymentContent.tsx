@@ -28,20 +28,12 @@ interface PaymentErrorResponse {
   details?: string;
 }
 
-interface PaymentContentProps {
-  contentId: string;
-  title?: string;
-}
-
 /**
  * PaymentContent Component
  *
  * Implements HTTP 402 payment flow with encrypted USDC transfers
  */
-export const PaymentContent = ({
-  contentId,
-  title = "Premium Content",
-}: PaymentContentProps) => {
+export const PaymentContent = () => {
   const { address } = useAccount();
   const triggerBalanceUpdate = useCofheStore(
     (state) => state.triggerBalanceUpdate
@@ -55,19 +47,18 @@ export const PaymentContent = ({
   const [isPaid, setIsPaid] = useState(false);
   const [fullResponseData, setFullResponseData] = useState(null);
 
+  const title = "Try your luck at the Claw";
+
   // Fetch payment info on mount
   useEffect(() => {
     fetchPaymentInfo();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contentId]);
+  }, []);
 
   const fetchPaymentInfo = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(
-        `/api/payment-content?contentId=${encodeURIComponent(contentId)}`
-      );
+      const response = await fetch(`/api/payment-content`);
       const data = await response.json();
 
       if (response.status === 402 && data.payment) {
@@ -87,60 +78,54 @@ export const PaymentContent = ({
     }
   };
 
-  const fetchContent = useCallback(
-    async (txHash: string) => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const response = await fetch(
-          `/api/payment-content?txHash=${encodeURIComponent(
-            txHash
-          )}&contentId=${encodeURIComponent(contentId)}`
-        );
+  const fetchContent = useCallback(async (txHash: string) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(
+        `/api/payment-content?txHash=${encodeURIComponent(txHash)}`
+      );
 
-        const contentTypeHeader = response.headers.get("content-type");
-        setContentType(contentTypeHeader);
+      const contentTypeHeader = response.headers.get("content-type");
+      setContentType(contentTypeHeader);
 
-        if (response.ok) {
-          // Payment successful - got content
-          if (contentTypeHeader?.includes("application/json")) {
-            const data = await response.json();
-            setFullResponseData(data); // Store the full response data
-            // Extract the "content" field if it exists, otherwise stringify the whole JSON
-            if (data.content && typeof data.content === "string") {
-              setContent(data.content);
-              setContentType("text/markdown"); // Treat extracted content as markdown
-            } else {
-              setContent(JSON.stringify(data, null, 2));
-            }
-          } else if (contentTypeHeader?.includes("text")) {
-            const text = await response.text();
-            setContent(text);
+      if (response.ok) {
+        // Payment successful - got content
+        if (contentTypeHeader?.includes("application/json")) {
+          const data = await response.json();
+          setFullResponseData(data); // Store the full response data
+          // Extract the "content" field if it exists, otherwise stringify the whole JSON
+          if (data.content && typeof data.content === "string") {
+            setContent(data.content);
+            setContentType("text/markdown"); // Treat extracted content as markdown
           } else {
-            // Binary content (image, PDF, etc.)
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            setContent(url);
+            setContent(JSON.stringify(data, null, 2));
           }
-          setIsPaid(true);
+        } else if (contentTypeHeader?.includes("text")) {
+          const text = await response.text();
+          setContent(text);
         } else {
-          // Payment verification failed
-          const errorData: PaymentErrorResponse = await response.json();
-          setError(
-            errorData.message ||
-              errorData.details ||
-              "Payment verification failed"
-          );
+          // Fallback for other types as text representation
+          const text = await response.text();
+          setContent(text);
         }
-      } catch (err) {
-        console.error("Error fetching content:", err);
-        setError("Failed to fetch content after payment");
-      } finally {
-        setIsLoading(false);
+        setIsPaid(true);
+      } else {
+        // Payment verification failed
+        const errorData: PaymentErrorResponse = await response.json();
+        setError(
+          errorData.message ||
+            errorData.details ||
+            "Payment verification failed"
+        );
       }
-    },
-    [contentId]
-  );
+    } catch (err) {
+      console.error("Error fetching content:", err);
+      setError("Failed to fetch content after payment");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   const handleOnStatus = useCallback(
     async (status: LifecycleStatus) => {
@@ -209,19 +194,6 @@ export const PaymentContent = ({
   const renderContent = () => {
     if (!content || !contentType) return null;
 
-    if (contentType.includes("image")) {
-      return (
-        <div className="w-full flex justify-center">
-          <img
-            src={content}
-            alt="Paid content"
-            className="max-w-full h-auto rounded"
-            style={{ maxHeight: "500px" }}
-          />
-        </div>
-      );
-    }
-
     if (contentType.includes("markdown")) {
       return (
         <div className="w-full flex flex-col gap-4">
@@ -281,27 +253,6 @@ export const PaymentContent = ({
       );
     }
 
-    if (contentType.includes("pdf")) {
-      return (
-        <div className="w-full">
-          <a
-            href={content}
-            download="content.pdf"
-            className="px-6 py-3 font-semibold uppercase tracking-widest transition-all hover:opacity-80 font-(family-name:--font-clash) text-sm"
-            style={{
-              backgroundColor: "#FFFFFF",
-              color: "#011623",
-              border: "none",
-              borderRadius: "0",
-              display: "inline-block",
-            }}
-          >
-            Download PDF
-          </a>
-        </div>
-      );
-    }
-
     return (
       <div className="text-white text-sm">
         Content received. Content-Type: {contentType}
@@ -311,10 +262,7 @@ export const PaymentContent = ({
 
   if (isLoading && !paymentInfo) {
     return (
-      <div
-        className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto"
-        style={{ backgroundColor: "#122531" }}
-      >
+      <div className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto bg-black/30 backdrop-blur-md border border-white/10 rounded-xl">
         <div className="flex items-center gap-2 text-white">
           <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
           <span className="text-sm font-(family-name:--font-clash)">
@@ -327,12 +275,9 @@ export const PaymentContent = ({
 
   if (isPaid && content) {
     return (
-      <div
-        className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto"
-        style={{ backgroundColor: "#122531" }}
-      >
+      <div className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto bg-black/30 backdrop-blur-md border border-white/10 rounded-xl">
         <h2 className="text-lg sm:text-xl font-semibold text-white font-(family-name:--font-clash) text-center">
-          Content Unlocked!
+          Claw Unlocked!
         </h2>
 
         <div
@@ -354,10 +299,7 @@ export const PaymentContent = ({
 
   if (!paymentInfo) {
     return (
-      <div
-        className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto"
-        style={{ backgroundColor: "#122531" }}
-      >
+      <div className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto bg-black/30 backdrop-blur-md border border-white/10 rounded-xl">
         <div className="text-white text-sm font-(family-name:--font-clash)">
           {error || "Unable to load payment information"}
         </div>
@@ -366,10 +308,7 @@ export const PaymentContent = ({
   }
 
   return (
-    <div
-      className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto"
-      style={{ backgroundColor: "#122531" }}
-    >
+    <div className="flex flex-col px-4 sm:px-8 py-6 sm:py-8 items-center gap-4 w-full max-w-2xl mx-auto bg-black/30 backdrop-blur-md border border-white/10 rounded-xl">
       <h2 className="text-lg sm:text-xl font-semibold text-white font-(family-name:--font-clash) text-center">
         {title}
       </h2>
@@ -403,12 +342,12 @@ export const PaymentContent = ({
             Payment Required
           </div>
           <div className="text-2xl sm:text-3xl font-bold text-white font-(family-name:--font-clash)">
-            {paymentInfo.amount} {paymentInfo.currency}
+            {paymentInfo.amount} e{paymentInfo.currency}
           </div>
-          <div className="text-xs text-gray-400 font-mono break-all">
+          {/* <div className="text-xs text-gray-400 font-mono break-all">
             To: {paymentInfo.walletAddress.slice(0, 10)}...
             {paymentInfo.walletAddress.slice(-8)}
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -448,7 +387,7 @@ export const PaymentContent = ({
                   {isPending && (
                     <span className="inline-block w-4 h-4 border-2 border-fhenix-dark border-t-transparent rounded-full animate-spin mr-2"></span>
                   )}
-                  Pay {paymentInfo.amount} {paymentInfo.currency}
+                  Pay {paymentInfo.amount} e{paymentInfo.currency}
                 </button>
               );
             }}

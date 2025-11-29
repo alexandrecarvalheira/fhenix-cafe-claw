@@ -73,6 +73,12 @@ const clashDisplay = localFont({
   display: "swap",
 });
 
+const visitor = localFont({
+  src: "../../public/fonts/visitor1.ttf",
+  variable: "--font-visitor",
+  display: "swap",
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -81,7 +87,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geist.variable} ${geistMono.variable} ${clashDisplay.variable}`}
+        className={`${geist.variable} ${geistMono.variable} ${clashDisplay.variable} ${visitor.variable}`}
       >
         <Providers>
           <SafeArea>{children}</SafeArea>

@@ -31,15 +31,6 @@ export default function Home() {
     }
   };
 
-  // If you need to verify the user's identity, you can use the useQuickAuth hook.
-  // This hook will verify the user's signature and return the user's FID. You can update
-  // this to meet your needs. See the /app/api/auth/route.ts file for more details.
-  // Note: If you don't need to verify the user's identity, you can get their FID and other user data
-  // via `context.user.fid`.
-  // const { data, isLoading, error } = useQuickAuth<{
-  //   userFid: string;
-  // }>("/api/auth");
-
   // Initialize the  miniapp
   useEffect(() => {
     if (!isFrameReady) {
@@ -48,75 +39,110 @@ export default function Home() {
   }, [setFrameReady, isFrameReady]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-linear-to-b from-fhenix-dark via-slate-950 to-fhenix-dark">
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-2xl">
-          <div className="space-y-8 text-center">
-            <div className="relative z-10 space-y-8">
-              <div className="flex flex-col items-center justify-center gap-10">
-                <div className="flex items-center gap-3">
-                  <Image
-                    src="/minilogo.png"
-                    alt="Fhenix Logo"
-                    width={48}
-                    height={48}
-                    priority
-                  />
-                  <h1 className="text-2xl md:text-4xl font-semibold tracking-tight font-(family-name:--font-clash) text-white">
-                    402
-                  </h1>
-                </div>
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
+      {/* Background Image */}
+      <div
+        className="absolute inset-0 z-0"
+        style={{
+          backgroundImage: "url('/ibw_bg.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
+
+      {/* Overlay for readability if needed, though assuming bg is dark enough or designed for it */}
+      {/* <div className="absolute inset-0 bg-black/30 z-0" /> */}
+
+      <div className="flex-1 flex items-center justify-center p-6 relative z-10">
+        <div className="w-full max-w-md">
+          <div className="space-y-12 text-center">
+            {/* Header Section */}
+            <div className="flex flex-col items-center justify-center gap-6">
+              <div className="relative">
+                {/* Glow effect behind logo? */}
+                {/* <div className="absolute inset-0 bg-fhenix-cyan blur-2xl opacity-20 rounded-full"></div> */}
+                <Image
+                  src="/minilogo.png"
+                  alt="Fhenix Logo"
+                  width={64}
+                  height={64}
+                  priority
+                  className="relative z-10"
+                />
               </div>
 
-              <p className="text-lg md:text-xl text-white leading-relaxed max-w-xl mx-auto font-(family-name:--font-geist)">
-                Unlock Content. Private by Fhenix.
+              <div className="space-y-2">
+                <h1 className="text-6xl font-(family-name:--font-visitor) text-white tracking-wider drop-shadow-[0_2px_0_rgba(0,0,0,0.5)]">
+                  402
+                </h1>
+                <p className="text-xl text-fhenix-cyan font-(family-name:--font-clash) font-medium tracking-wide uppercase">
+                  Cafe Claw
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-6 bg-black/20 backdrop-blur-sm p-6 rounded-2xl border border-white/10">
+              <p className="text-lg text-white/90 font-(family-name:--font-clash) leading-relaxed">
+                Unlock Swag. <br />
+                <span className="text-fhenix-cyan font-semibold">
+                  Private by Fhenix.
+                </span>
               </p>
 
-              <div className="pt-4 flex justify-center">
-                <ConnectWalletButton />
+              <div className="flex flex-col gap-4 items-center w-full">
+                <div className="w-full flex justify-center transform hover:scale-105 transition-transform duration-200">
+                  <ConnectWalletButton />
+                </div>
+
+                <div className="h-6">
+                  <span className="text-xs font-(family-name:--font-geist-mono) text-white/60">
+                    {isInitializing && "INITIALIZING SYSTEM..."}
+                  </span>
+                </div>
+
+                {isCofheInitialized && !hasValidPermit && (
+                  <button
+                    onClick={handleGeneratePermit}
+                    disabled={hasValidPermit || isGeneratingPermit}
+                    className="group relative w-full overflow-hidden bg-fhenix-cyan px-8 py-4 transition-all duration-200 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed clip-path-polygon"
+                    style={{
+                      clipPath:
+                        "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)",
+                    }}
+                  >
+                    <div className="relative z-10 flex items-center justify-center gap-3">
+                      {isGeneratingPermit ? (
+                        <>
+                          <div className="animate-spin h-4 w-4 border-2 border-black border-t-transparent rounded-full"></div>
+                          <span className="font-(family-name:--font-visitor) text-xl text-black tracking-widest">
+                            GENERATING...
+                          </span>
+                        </>
+                      ) : (
+                        <span className="font-(family-name:--font-visitor) text-xl text-black tracking-widest group-hover:scale-105 transition-transform">
+                          START GAME
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                )}
               </div>
-
-              <span className="text-sm font-medium text-white">
-                {isInitializing && "Initializing CoFHE..."}
-              </span>
-              {isCofheInitialized && !hasValidPermit && (
-                <button
-                  onClick={handleGeneratePermit}
-                  disabled={hasValidPermit || isGeneratingPermit}
-                  className="mt-4 mb-2 inline-flex items-center gap-2 px-6 py-3 uppercase tracking-widest transition-all duration-200 hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed font-semibold font-(family-name:--font-clash)"
-                  style={{
-                    backgroundColor: "#FFFFFF",
-                    color: "#011623",
-                    border: "none",
-                    borderRadius: "0",
-                  }}
-                >
-                  {isGeneratingPermit ? (
-                    <>
-                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-fhenix-dark border-t-transparent"></div>
-                      <span>Generating...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Generate Permit</span>
-                    </>
-                  )}
-                </button>
-              )}
-              {hasValidPermit && <Mint />}
-
-              {/* Payment Content Components */}
-              {hasValidPermit && (
-                <>
-                  <PaymentContent contentId="10c" title="Content 10c" />
-                  <PaymentContent contentId="402c" title="Content 402c" />
-                </>
-              )}
             </div>
+
+            {hasValidPermit && (
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-6">
+                <Mint />
+                <PaymentContent />
+              </div>
+            )}
           </div>
         </div>
       </div>
-      <Footer />
+
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }
